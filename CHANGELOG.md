@@ -5,6 +5,10 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 
 ## main (unreleased)
 
+### Bug Fixes
+
+  * Reveal the step-by-step highlights of a source block in sync with the other fragments of the slide again when the block has a `step` or `data-fragment-index` attribute, as in 5.2 (#625)
+
 ### Documentation
 
   * Document the `background-gradient` section attribute (mapped to reveal.js' `data-background-gradient`); it was already supported (Ruby and JS converters) but missing from `background.adoc` (#623)
