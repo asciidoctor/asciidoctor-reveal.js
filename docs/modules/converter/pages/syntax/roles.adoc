@@ -1,7 +1,7 @@
 = Specific Roles
 :navtitle: Roles
 
-Roles are usually applied with the following syntax where the `important-text` CSS class would be applied to the slide title in the generated HTML:
+Roles are usually applied with the following syntax where the `important-text` CSS class is applied to the slide's `<section>` element in the generated HTML:
 
 [source, asciidoc]
 ....
@@ -24,6 +24,9 @@ Or
 ....
 
 See xref:asciidoc:attributes:role.adoc[Asciidoctor's documentation] for more details.
+
+A role on a slide styles the slide's content, not the whole screen.
+See xref:state.adoc#role-or-state[Role or state?] to style what surrounds the slide.
 
 .Image-specific note
 In addition to the xref:asciidoc:macros:image-position.adoc#positioning-attributes[existing attributes] used to position images, roles can be used as well.
