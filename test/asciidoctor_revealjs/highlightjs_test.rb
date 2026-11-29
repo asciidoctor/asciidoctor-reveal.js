@@ -70,6 +70,58 @@ module Asciidoctor
         assert_includes html, 'data-line-numbers="1,2|4"'
       end
 
+      def test_highlight_steps_follow_the_step_index_of_the_block
+        html = convert <<~ADOC
+          [source,ruby,highlight="1|2|3",step=0]
+          ----
+          a
+          b
+          c
+          ----
+        ADOC
+
+        # the block (and its first highlight step) is revealed at index 0,
+        # the reveal.js plugin numbers the next highlight steps from the index on <code>
+        assert_includes html, '<div class="listingblock fragment" data-fragment-index="0">'
+        assert_includes html, 'data-line-numbers="1|2|3" data-fragment-index="1"'
+      end
+
+      def test_highlight_steps_follow_the_data_fragment_index_of_the_block
+        html = convert <<~ADOC
+          [source,ruby,highlight="1|2",role=fragment,data-fragment-index=3]
+          ----
+          a
+          b
+          ----
+        ADOC
+
+        assert_includes html, 'data-line-numbers="1|2" data-fragment-index="4"'
+      end
+
+      def test_single_highlight_step_does_not_get_a_fragment_index
+        html = convert <<~ADOC
+          [source,ruby,highlight="1..2",step=0]
+          ----
+          a
+          b
+          ----
+        ADOC
+
+        assert_includes html, 'data-line-numbers="1,2" data-lang="ruby"'
+      end
+
+      def test_highlight_steps_without_an_index_on_the_block_do_not_get_a_fragment_index
+        html = convert <<~ADOC
+          [source,ruby,highlight="1|2"]
+          ----
+          a
+          b
+          ----
+        ADOC
+
+        assert_includes html, 'data-line-numbers="1|2" data-lang="ruby"'
+      end
+
       def test_trim_option_adds_data_trim
         html = convert <<~ADOC
           [source%trim,ruby]

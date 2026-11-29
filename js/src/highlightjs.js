@@ -44,14 +44,29 @@ export default class HighlightJsAdapter extends SyntaxHighlighterBase {
     return node.getAttribute('highlight').split('|').map((linenums) => node.resolveLinesToHighlight(content, linenums).join(',')).join('|')
   }
 
+  // The reveal.js highlight plugin turns every highlight step after the first one
+  // into a fragment, and only keeps these fragments in sequence with the other
+  // fragments of the slide when the <code> element carries a data-fragment-index.
+  // The converter puts the index of the block (step or data-fragment-index
+  // attribute) on the enclosing listing block, which the plugin does not look at.
+  // The first highlight step is shown together with the block, so the following
+  // ones start at the next index. See #625.
+  _fragmentIndexOfNextHighlightStep (node) {
+    const index = node.getAttribute('step') ?? node.getAttribute('data-fragment-index')
+    return /^\d+$/.test(String(index)) ? Number(index) + 1 : undefined
+  }
+
   async format (node, lang, opts) {
     if (this.delegate) return this.delegate.format(node, lang, opts)
 
     let lineNumbers
+    let fragmentIndex
     // NOTE: the Ruby parser also exposes a `linenums` attribute for source blocks;
     // Asciidoctor.js only sets the `linenums` option, so check both.
-    if (node.hasAttribute('highlight')) lineNumbers = await this._convertHighlightToRevealjs(node)
-    else if (node.hasAttribute('linenums') || node.hasOption('linenums')) lineNumbers = ''
+    if (node.hasAttribute('highlight')) {
+      lineNumbers = await this._convertHighlightToRevealjs(node)
+      if (lineNumbers.includes('|')) fragmentIndex = this._fragmentIndexOfNextHighlightStep(node)
+    } else if (node.hasAttribute('linenums') || node.hasOption('linenums')) lineNumbers = ''
     const transform = (pre, code) => {
       code.class = `language-${lang || 'none'} hljs`
       code['data-noescape'] = true
@@ -59,6 +74,7 @@ export default class HighlightJsAdapter extends SyntaxHighlighterBase {
       if (id != null) pre['data-id'] = id
       if (node.hasOption('trim')) code['data-trim'] = ''
       if (lineNumbers !== undefined) code['data-line-numbers'] = lineNumbers
+      if (fragmentIndex !== undefined) code['data-fragment-index'] = fragmentIndex
     }
     return super.format(node, lang, { ...opts, transform })
   }

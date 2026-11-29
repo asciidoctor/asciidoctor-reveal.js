@@ -55,6 +55,28 @@ test('configures hljs before registering the reveal.js highlight plugin', async 
   assert.ok(!result.includes('hljs.highlightAll()'), 'hljs.highlightAll() is redundant, the reveal.js plugin already highlights every block')
 })
 
+test('highlight steps follow the fragment index of the source block', async () => {
+  // The reveal.js highlight plugin reads data-fragment-index on the <code>
+  // element, whereas the converter puts the index of the block on the enclosing
+  // listing block. Without an index on <code>, the highlight steps are revealed
+  // after every indexed fragment of the slide instead of in sync with them (#625).
+  const options = { safe: 'safe', backend: 'revealjs', attributes: { 'source-highlighter': 'highlightjs' } }
+  const source = (attrs) => `[source,ruby,${attrs}]\n----\na\nb\nc\n----`
+
+  const withStep = await convert(source('highlight="1|2|3",step=0'), options)
+  assert.ok(withStep.includes('<div class="listingblock fragment" data-fragment-index="0">'))
+  assert.ok(withStep.includes('data-line-numbers="1|2|3" data-fragment-index="1"'))
+
+  const withFragmentIndex = await convert(source('highlight="1|2",role=fragment,data-fragment-index=3'), options)
+  assert.ok(withFragmentIndex.includes('data-line-numbers="1|2" data-fragment-index="4"'))
+
+  const singleStep = await convert(source('highlight="1..2",step=0'), options)
+  assert.ok(singleStep.includes('data-line-numbers="1,2" data-lang="ruby"'))
+
+  const withoutIndex = await convert(source('highlight="1|2"'), options)
+  assert.ok(withoutIndex.includes('data-line-numbers="1|2" data-lang="ruby"'))
+})
+
 test('html5 backend gets the plain built-in highlightjs behavior', async () => {
   // Registering this adapter for 'highlightjs'/'highlight.js' overrides the built-in
   // highlight.js syntax highlighter for every backend, not just revealjs - the

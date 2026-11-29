@@ -35,6 +35,17 @@ module Asciidoctor
           end.join('|')
         end
 
+        # The reveal.js highlight plugin turns every highlight step after the first one into
+        # a fragment, and only keeps these fragments in sequence with the other fragments of
+        # the slide when the <code> element carries a data-fragment-index. The converter puts
+        # the index of the block (step or data-fragment-index attribute) on the enclosing
+        # listing block, which the plugin does not look at. The first highlight step is shown
+        # together with the block, so the following ones start at the next index. See #625.
+        def _fragment_index_of_next_highlight_step(node)
+          index = (node.attr 'step') || (node.attr 'data-fragment-index')
+          index.to_s.match?(/\A\d+\z/) ? index.to_i + 1 : nil
+        end
+
         def format(node, lang, opts)
           return @delegate.format(node, lang, opts) if @delegate
 
@@ -47,7 +58,10 @@ module Asciidoctor
             code['data-trim'] = '' if node.option?('trim')
 
             if node.attributes.key?('highlight')
-              code['data-line-numbers'] = _convert_highlight_to_revealjs(node)
+              code['data-line-numbers'] = (line_numbers = _convert_highlight_to_revealjs(node))
+              if line_numbers.include?('|') && (fragment_index = _fragment_index_of_next_highlight_step(node))
+                code['data-fragment-index'] = fragment_index
+              end
             elsif node.attributes.key?('linenums')
               code['data-line-numbers'] = ''
             end
