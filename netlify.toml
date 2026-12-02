@@ -1,3 +1,13 @@
 [build]
   publish = "public/"
   command = "bundle exec rake build; bundle exec rake release_notes:convert; bundle exec rake release_notes:publish"
+
+# Keep the links of the generated pages untouched. The "pretty URLs" post
+# processing rewrites relative links such as ./release-6.0.html into absolute
+# ones (/release-6.0), which breaks the site when it is served from a
+# subdirectory behind a proxy (docs.asciidoctor.org/reveal.js-converter/whats-new/).
+[build.processing]
+  skip_processing = false
+
+[build.processing.html]
+  pretty_urls = false
