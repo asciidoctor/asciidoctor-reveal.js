@@ -46,4 +46,4 @@ A role and a state both give you a hook to style a slide from CSS, but they don'
 
 reveal.js adds the state as a class on the viewport element when the slide is shown and removes it when you leave the slide.
 Use a role (or the `data-state` attribute selector) to style the content of a slide, such as fonts, colors or spacing.
-Use the state class on the viewport to style what surrounds the slide, such as a xref:background.adoc#background-roles[full-screen background].
+Use the state class on the viewport to style what surrounds the slide, such as a xref:./background.adoc#background-roles[full-screen background].

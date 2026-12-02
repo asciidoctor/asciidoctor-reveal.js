@@ -35,7 +35,7 @@ section.red.background {
 NOTE: The `canvas` keyword can be used instead of `background` for the same effect.
 
 The CSS rule styles the slide's `<section>` element, so the color only covers the area taken by the slide's content, not the whole screen.
-To set a full-screen background from CSS, use a xref:state.adoc[slide state] instead:
+To set a full-screen background from CSS, use a xref:./state.adoc[slide state] instead:
 
 [source, asciidoc]
 ----
@@ -54,7 +54,7 @@ Is very red, from edge to edge
 ----
 
 reveal.js adds the state as a class on the viewport element while the slide is shown.
-See xref:state.adoc#role-or-state[Role or state?] for the difference between the two.
+See xref:./state.adoc#role-or-state[Role or state?] for the difference between the two.
 Unlike the `background-color` attribute below, the background changes instantly, without reveal.js' background transition.
 
 === Classic
