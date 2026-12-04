@@ -301,6 +301,9 @@ It hosts the converted HTML files, reveal.js framework and static content like i
 This integration will allow us to preview PRs and demo features to users (source and converted result).
 See the `release_notes:publish` rake task in `tasks/publish.rake` and the `netlify.toml` configuration file.
 
+The production site is published at https://docs.asciidoctor.org/reveal.js-converter/whats-new/ through a proxy rule declared in the https://github.com/asciidoctor/docs.asciidoctor.org[docs.asciidoctor.org^] repository.
+Every page declares that address as its canonical URL, and the production landing page links to the demos with their full address.
+
 === Sensitive Data Accidentally Pushed Out
 
 Only content that is copied into the `public/` directory will be published on the Netlify site.
