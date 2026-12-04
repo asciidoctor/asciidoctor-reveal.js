@@ -20,6 +20,17 @@ namespace :release_notes do
     '4.0' => ['Automatic source code highlighting', 'Easy grid layouts', 'Font Awesome integration', 'Background videos and includes']
   }.freeze
 
+  # Public address of the showcase. The Netlify site is also reachable under
+  # its own netlify.app domain, so every page declares this address as its
+  # canonical URL to keep search engines from indexing the same content twice.
+  canonical_base_url = 'https://docs.asciidoctor.org/reveal.js-converter/whats-new/'
+
+  # The showcase is served behind a proxy that also answers without the
+  # trailing slash, where relative links would resolve one level too high.
+  # The production build therefore links to the demos with their full address,
+  # while local builds and deploy previews keep relative links.
+  demo_base_url = ENV['CONTEXT'] == 'production' ? canonical_base_url : './'
+
   desc 'Build the public/ release showcase site (landing page and release demos)'
   task :publish do
     FileUtils.rm_rf PUBLIC_DIR
@@ -34,7 +45,8 @@ namespace :release_notes do
     # landing page.
     versions = Dir.glob('release-notes/release-*.html').filter_map do |html|
       version = File.basename(html, '.html').delete_prefix('release-')
-      FileUtils.cp html, "#{PUBLIC_DIR}/#{File.basename(html)}"
+      canonical = %(<link rel="canonical" href="#{canonical_base_url}#{File.basename(html)}">)
+      File.write "#{PUBLIC_DIR}/#{File.basename(html)}", File.read(html).sub('</head>', "#{canonical}</head>")
       css = "release-notes/release-#{version}.css"
       FileUtils.cp css, "#{PUBLIC_DIR}/#{File.basename(css)}" if File.exist?(css)
       version
@@ -61,13 +73,13 @@ namespace :release_notes do
         highlights.each { |h| lines << %(              <li>#{h}</li>) }
         lines << '            </ul>'
       end
-      lines << %(            <a class="release-card__link" href="./release-#{version}.html">View the demo <span aria-hidden="true">&rarr;</span></a>)
+      lines << %(            <a class="release-card__link" href="#{demo_base_url}release-#{version}.html">View the demo <span aria-hidden="true">&rarr;</span></a>)
       lines << '          </article>'
       lines << '        </div>'
       lines.join("\n")
     end.join("\n")
 
-    index = File.read('tasks/index.html').sub('{{releases}}', items)
+    index = File.read('tasks/index.html').sub('{{canonical}}', canonical_base_url).sub('{{releases}}', items)
     File.write "#{PUBLIC_DIR}/index.html", index
   end
 end

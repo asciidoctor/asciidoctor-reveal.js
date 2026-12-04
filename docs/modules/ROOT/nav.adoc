@@ -1,1 +1,1 @@
-* https://asciidoctor-revealjs-examples.netlify.app/[What's New^]
+* https://docs.asciidoctor.org/reveal.js-converter/whats-new/[What's New^]

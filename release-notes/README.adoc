@@ -1,7 +1,7 @@
 = Release notes
 
 One AsciiDoc slide-deck per major/minor release, showcasing what's new.
-Published to https://asciidoctor-revealjs-examples.netlify.app/ on every commit to `main` (see `netlify.toml` and the `release_notes` rake tasks).
+Published to https://docs.asciidoctor.org/reveal.js-converter/whats-new/ (served from the Netlify site https://asciidoctor-revealjs-examples.netlify.app/) on every commit to `main` (see `netlify.toml` and the `release_notes` rake tasks).
 
 == Preview locally
 
