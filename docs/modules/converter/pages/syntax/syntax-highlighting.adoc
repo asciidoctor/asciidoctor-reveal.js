@@ -62,6 +62,86 @@ print "$0: hello world\n"
 ----
 -----
 
+[#line-numbers]
+== Line numbers
+
+Add the `linenums` option to a source block to show line numbers:
+
+[source,asciidoc]
+-----
+[source%linenums,ruby]
+----
+puts 'Hello'
+puts 'World'
+----
+-----
+
+By default, the first line is numbered 1.
+Use the `start` attribute to set the number of the first line, for instance when the block is an excerpt of a longer file:
+
+[source,asciidoc]
+-----
+[source%linenums,ruby,start=10]
+----
+puts 'Hello'
+puts 'World'
+----
+-----
+
+[#highlight-lines]
+== Highlight lines
+
+Use the `highlight` attribute to draw attention to specific lines.
+The value is a list of line numbers and ranges (`..` or `-`) separated by commas or semicolons.
+Line numbers are shown as soon as the `highlight` attribute is set, even without the `linenums` option.
+
+[source,asciidoc]
+-----
+[source,ruby,highlight="1,3..4"]
+----
+require 'sinatra'
+
+get '/hi' do
+  'Hello World!'
+end
+----
+-----
+
+When the `start` attribute is set, the `highlight` attribute refers to the line numbers that are shown.
+In the following example, the lines numbered 12 and 13 (the third and fourth lines of the block) are highlighted:
+
+[source,asciidoc]
+-----
+[source%linenums,ruby,start=10,highlight="12..13"]
+----
+require 'sinatra'
+
+get '/hi' do
+  'Hello World!'
+end
+----
+-----
+
+[#step-by-step-highlights]
+=== Step-by-step highlights
+
+Separate several sets of lines with the `|` character to step through them.
+The first set is highlighted when the block is shown and each following set is revealed as a fragment:
+
+[source,asciidoc]
+-----
+[source%linenums,ruby,highlight="1|3..5|4"]
+----
+require 'sinatra'
+
+get '/hi' do
+  'Hello World!'
+end
+----
+-----
+
+If the block itself is a fragment (`step` or `data-fragment-index` attribute), the highlight steps are revealed right after it, in sync with the other fragments of the slide.
+
 [NOTE]
 Alternatively, you can use {url-rouge}[Rouge], {url-coderay}[Coderay], or {url-pygment}[Pygments] as syntax highlighters if you are using the Asciidoctor / Ruby / Bundler toolchain (not Asciidoctor.js / JavaScript / npm).
 Check the {url-project-examples}[project's example corpus] for examples and notes about what needs to be done for them to work.
