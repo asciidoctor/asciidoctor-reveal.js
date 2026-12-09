@@ -122,6 +122,54 @@ module Asciidoctor
         assert_includes html, 'data-line-numbers="1|2" data-lang="ruby"'
       end
 
+      def test_start_attribute_sets_the_number_of_the_first_line
+        html = convert <<~ADOC
+          [source%linenums,ruby,start=10]
+          ----
+          a
+          b
+          ----
+        ADOC
+
+        assert_includes html, 'data-line-numbers="" data-ln-start-from="10"'
+      end
+
+      def test_highlight_attribute_refers_to_the_line_numbers_shifted_by_start
+        html = convert <<~ADOC
+          [source%linenums,ruby,start=10,highlight="10..11|12",step=0]
+          ----
+          a
+          b
+          c
+          ----
+        ADOC
+
+        # the reveal.js plugin highlights lines by position, not by number
+        assert_includes html, 'data-line-numbers="1,2|3" data-fragment-index="1" data-ln-start-from="10"'
+      end
+
+      def test_start_attribute_is_ignored_without_line_numbers
+        html = convert <<~ADOC
+          [source,ruby,start=10]
+          ----
+          a
+          ----
+        ADOC
+
+        refute_includes html, 'data-ln-start-from="'
+      end
+
+      def test_start_attribute_set_to_the_default_does_not_add_an_offset
+        html = convert <<~ADOC
+          [source%linenums,ruby,start=1]
+          ----
+          a
+          ----
+        ADOC
+
+        refute_includes html, 'data-ln-start-from="'
+      end
+
       def test_trim_option_adds_data_trim
         html = convert <<~ADOC
           [source%trim,ruby]

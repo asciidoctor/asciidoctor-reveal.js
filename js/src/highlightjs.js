@@ -39,9 +39,21 @@ export default class HighlightJsAdapter extends SyntaxHighlighterBase {
   // Convert between highlight notation formats. In addition to Asciidoctor's
   // linenum converter, we support reveal.js step-by-step highlights (split with
   // the | character). For example, "1..3|6,7" becomes "1,2,3|6,7".
-  async _convertHighlightToRevealjs (node) {
+  //
+  // The reveal.js highlight plugin selects the lines to highlight by position in
+  // the block, whereas the highlight attribute refers to the line numbers that
+  // are shown (as in Asciidoctor core). When the numbering does not start at 1,
+  // core shifts the line numbers back to positions. See #629.
+  async _convertHighlightToRevealjs (node, startLineNumber) {
     const content = await node.content()
-    return node.getAttribute('highlight').split('|').map((linenums) => node.resolveLinesToHighlight(content, linenums).join(',')).join('|')
+    return node.getAttribute('highlight').split('|').map((linenums) => node.resolveLinesToHighlight(content, linenums, startLineNumber).join(',')).join('|')
+  }
+
+  // The number of the first line of the block, when the start attribute sets it
+  // to something else than the default (1).
+  _startLineNumber (node) {
+    const start = parseInt(node.getAttribute('start'), 10)
+    return start > 1 ? start : undefined
   }
 
   // The reveal.js highlight plugin turns every highlight step after the first one
@@ -63,8 +75,9 @@ export default class HighlightJsAdapter extends SyntaxHighlighterBase {
     let fragmentIndex
     // NOTE: the Ruby parser also exposes a `linenums` attribute for source blocks;
     // Asciidoctor.js only sets the `linenums` option, so check both.
+    const startLineNumber = this._startLineNumber(node)
     if (node.hasAttribute('highlight')) {
-      lineNumbers = await this._convertHighlightToRevealjs(node)
+      lineNumbers = await this._convertHighlightToRevealjs(node, startLineNumber)
       if (lineNumbers.includes('|')) fragmentIndex = this._fragmentIndexOfNextHighlightStep(node)
     } else if (node.hasAttribute('linenums') || node.hasOption('linenums')) lineNumbers = ''
     const transform = (pre, code) => {
@@ -75,6 +88,8 @@ export default class HighlightJsAdapter extends SyntaxHighlighterBase {
       if (node.hasOption('trim')) code['data-trim'] = ''
       if (lineNumbers !== undefined) code['data-line-numbers'] = lineNumbers
       if (fragmentIndex !== undefined) code['data-fragment-index'] = fragmentIndex
+      // read by highlightjs-line-numbers.js (bundled in the reveal.js highlight plugin)
+      if (lineNumbers !== undefined && startLineNumber !== undefined) code['data-ln-start-from'] = startLineNumber
     }
     return super.format(node, lang, { ...opts, transform })
   }

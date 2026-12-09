@@ -77,6 +77,26 @@ test('highlight steps follow the fragment index of the source block', async () =
   assert.ok(withoutIndex.includes('data-line-numbers="1|2" data-lang="ruby"'))
 })
 
+test('start attribute sets the number of the first line of a source block', async () => {
+  // highlightjs-line-numbers.js (bundled in the reveal.js highlight plugin) reads
+  // the number of the first line from data-ln-start-from on the <code> element,
+  // and the plugin highlights lines by position, not by number (#629).
+  const options = { safe: 'safe', backend: 'revealjs', attributes: { 'source-highlighter': 'highlightjs' } }
+  const source = (attrs) => `[${attrs}]\n----\na\nb\nc\n----`
+
+  const withStart = await convert(source('source%linenums,ruby,start=10'), options)
+  assert.ok(withStart.includes('data-line-numbers="" data-ln-start-from="10"'))
+
+  const withHighlight = await convert(source('source%linenums,ruby,start=10,highlight="10..11|12",step=0'), options)
+  assert.ok(withHighlight.includes('data-line-numbers="1,2|3" data-fragment-index="1" data-ln-start-from="10"'))
+
+  const withoutLineNumbers = await convert(source('source,ruby,start=10'), options)
+  assert.ok(!withoutLineNumbers.includes('data-ln-start-from="'))
+
+  const defaultStart = await convert(source('source%linenums,ruby,start=1'), options)
+  assert.ok(!defaultStart.includes('data-ln-start-from="'))
+})
+
 test('html5 backend gets the plain built-in highlightjs behavior', async () => {
   // Registering this adapter for 'highlightjs'/'highlight.js' overrides the built-in
   // highlight.js syntax highlighter for every backend, not just revealjs - the
