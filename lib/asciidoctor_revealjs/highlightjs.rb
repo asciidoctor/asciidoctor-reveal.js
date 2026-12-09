@@ -29,10 +29,21 @@ module Asciidoctor
         # we also support reveal.js step-by-step highlights.
         # The steps are split using the | character
         # For example, this method makes "1..3|6,7" into "1,2,3|6,7"
-        def _convert_highlight_to_revealjs(node)
+        #
+        # The reveal.js highlight plugin selects the lines to highlight by position in the
+        # block, whereas the highlight attribute refers to the line numbers that are shown
+        # (as in Asciidoctor core). When the numbering does not start at 1, core shifts the
+        # line numbers back to positions. See #629.
+        def _convert_highlight_to_revealjs(node, start_line_number = nil)
           node.attributes['highlight'].split('|').collect do |linenums|
-            node.resolve_lines_to_highlight(node.content, linenums).join(',')
+            node.resolve_lines_to_highlight(node.content, linenums, start_line_number).join(',')
           end.join('|')
+        end
+
+        # The number of the first line of the block, when the start attribute sets it to
+        # something else than the default (1).
+        def _start_line_number(node)
+          (start = (node.attr 'start').to_i) > 1 ? start : nil
         end
 
         # The reveal.js highlight plugin turns every highlight step after the first one into
@@ -57,14 +68,17 @@ module Asciidoctor
             end
             code['data-trim'] = '' if node.option?('trim')
 
+            start_line_number = _start_line_number(node)
             if node.attributes.key?('highlight')
-              code['data-line-numbers'] = (line_numbers = _convert_highlight_to_revealjs(node))
+              code['data-line-numbers'] = (line_numbers = _convert_highlight_to_revealjs(node, start_line_number))
               if line_numbers.include?('|') && (fragment_index = _fragment_index_of_next_highlight_step(node))
                 code['data-fragment-index'] = fragment_index
               end
             elsif node.attributes.key?('linenums')
               code['data-line-numbers'] = ''
             end
+            # read by highlightjs-line-numbers.js (bundled in the reveal.js highlight plugin)
+            code['data-ln-start-from'] = start_line_number if start_line_number && code.key?('data-line-numbers')
           }))
         end
 

@@ -8,9 +8,11 @@ For a detailed view of what has changed, refer to the [commit history](https://g
 ### Bug Fixes
 
   * Reveal the step-by-step highlights of a source block in sync with the other fragments of the slide again when the block has a `step` or `data-fragment-index` attribute, as in 5.2 (#625)
+  * Honor the `start` attribute on a source block with line numbers when using Highlight.js (mapped to `data-ln-start-from` on the `<code>` element); the `highlight` attribute now refers to the line numbers that are shown, as in Asciidoctor (#629)
 
 ### Documentation
 
+  * Document the `linenums` option and the `start` and `highlight` attributes of source blocks, including step-by-step highlights, on `syntax-highlighting.adoc` (#629)
   * Document the `background-gradient` section attribute (mapped to reveal.js' `data-background-gradient`); it was already supported (Ruby and JS converters) but missing from `background.adoc` (#623)
   * Explain on `background.adoc` that a background set with a role only covers the slide's content, how to set a full-screen background from CSS with a slide state (`.reveal-viewport.<state>`), and that a CSS gradient must be set with `background-image` (or `background`), not `background-color` (#623)
   * Explain on `state.adoc` and `roles.adoc` that a role styles the slide's `<section>` (its content) whereas a state is also added as a class on the viewport (the whole screen) (#623)
